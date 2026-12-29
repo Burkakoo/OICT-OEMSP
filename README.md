@@ -116,6 +116,13 @@ cd frontend
 npm run build
 ```
 
+Run the backend tests with:
+
+```bash
+cd backend
+npm test
+```
+
 Start the backend in production mode with:
 
 ```bash
