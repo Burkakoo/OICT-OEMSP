@@ -2,6 +2,57 @@
 
 OICT-OEMSP (Online Education Management System Platform) is a full-stack course management application built with the MERN stack. It provides separate experiences for students, instructors, and administrators.
 
+## Repository Overview
+
+The repository contains two applications:
+
+- `backend/`: An Express REST API backed by MongoDB through Mongoose.
+- `frontend/`: A React single-page application built with Vite.
+
+The frontend sends requests to `http://localhost:5000/api`, stores the JWT returned by the authentication endpoints, and includes it as a Bearer token. The backend verifies that token and checks user roles before allowing access to protected operations.
+
+The data model is centered on courses and users. Courses contain embedded lessons and are associated with an instructor. Enrollments connect students to courses and record progress. Payments represent simulated purchases, while comments represent student ratings and reviews.
+
+## Project Organization
+
+### Backend
+
+- `server.js`: Main Express entry point. Connects to MongoDB and mounts the API route groups.
+- `config/db.js`: MongoDB connection setup.
+- `middleware/auth.js`: JWT authentication and role-based authorization.
+- `middleware/errorHandler.js`: Centralized Mongoose and HTTP error responses.
+- `routes/`: REST endpoints for authentication, courses, enrollments, comments, payments, and administration.
+- `models/`: Mongoose schemas for users, courses, enrollments, payments, and comments.
+- `test/`: Tests run with Node's built-in test runner.
+
+### Frontend
+
+- `index.html`: Browser HTML shell.
+- `src/main.jsx`: React application entry point.
+- `src/App.jsx`: React Router route definitions and application layout.
+- `src/context/AuthContext.jsx`: Current user, login, registration, logout, and profile state.
+- `src/utils/api.js`: Shared Axios client, JWT request interceptor, and unauthorized-response handling.
+- `src/pages/`: Route-level screens for public pages and role-specific dashboards.
+- `src/components/`: Reusable navigation, layout, and feedback components.
+
+## Main Entry Points
+
+Start with `backend/server.js` on the API side. It configures CORS and JSON parsing, exposes `/uploads`, mounts every route group under `/api`, provides `GET /api/health`, and registers the central error handler.
+
+Start with `frontend/index.html` and `frontend/src/main.jsx` on the UI side. `main.jsx` renders `src/App.jsx`, whose routes provide public course browsing and login flows as well as role-protected student, instructor, and administrator areas.
+
+## Suggested Reading Path
+
+1. Read this README for setup and the API overview.
+2. Read `backend/server.js`, then `backend/middleware/auth.js`, to see how the API is assembled and protected.
+3. Read `backend/routes/authRoutes.js` and `backend/models/User.js` for authentication and password handling.
+4. Read `backend/models/Course.js` and `backend/routes/courseRoutes.js` for the course and lesson lifecycle.
+5. Read `backend/models/Enrollment.js` and `backend/routes/enrollmentRoutes.js` for student enrollment and progress.
+6. Read `frontend/src/main.jsx`, `frontend/src/App.jsx`, and `frontend/src/context/AuthContext.jsx` for the React boot process and session state.
+7. Read `frontend/src/pages/Courses.jsx` and `frontend/src/pages/CourseDetail.jsx` for the main course discovery and enrollment flow.
+8. Read `frontend/src/pages/InstructorDashboard.jsx`, `frontend/src/pages/CourseForm.jsx`, and `frontend/src/pages/AdminDashboard.jsx` for role-specific management.
+9. Review `backend/test/auth.test.js` for the existing authentication test pattern.
+
 ## Features
 
 - Student and instructor registration and login
