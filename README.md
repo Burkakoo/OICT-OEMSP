@@ -63,6 +63,79 @@ Start with `frontend/index.html` and `frontend/src/main.jsx` on the UI side. `ma
 - Student, instructor, and administrator dashboards
 - User profiles and administrator user management
 
+## Requirements to Testing
+
+The requirements below describe the platform behavior, where it is implemented, and how it is currently verified.
+
+### Functional Requirements
+
+| Area | Requirement | Implementation | Test coverage |
+| --- | --- | --- | --- |
+| Registration and login | Allow students and instructors to register and authenticate; support administrator access. | `backend/routes/authRoutes.js`, `backend/models/User.js`, `frontend/src/pages/Login.jsx`, `frontend/src/pages/Register.jsx` | Authentication middleware test |
+| Session and authorization | Issue JWTs, validate protected requests, and restrict endpoints and pages by role. | `backend/middleware/auth.js`, `frontend/src/context/AuthContext.jsx`, `frontend/src/components/ProtectedRoute.jsx` | Deleted-user token rejection |
+| Course discovery | Display published courses and course details to the public. | `backend/routes/courseRoutes.js`, `frontend/src/pages/Courses.jsx`, `frontend/src/pages/CourseDetail.jsx` | Manual verification via running frontend and API |
+| Course management | Let instructors create, edit, and publish courses and manage their lessons. | `frontend/src/pages/InstructorDashboard.jsx`, `frontend/src/pages/CourseForm.jsx`, `backend/routes/courseRoutes.js` | Manual verification in instructor dashboard |
+| Enrollment | Let students enroll in courses and update lesson or course progress. | `backend/routes/enrollmentRoutes.js`, `backend/models/Enrollment.js`, `frontend/src/pages/StudentDashboard.jsx` | Manual verification in student dashboard |
+| Comments | Let students view and add course comments and ratings. | `backend/routes/commentRoutes.js`, `backend/models/Comment.js`, `frontend/src/pages/CourseDetail.jsx` | Manual verification on course details |
+| Payments | Record simulated purchases and let users view payment history. | `backend/routes/paymentRoutes.js`, `backend/models/Payment.js` | Manual verification through the payment flow |
+| Administration | Let administrators view statistics, manage users, and approve or moderate courses. | `backend/routes/adminRoutes.js`, `frontend/src/pages/AdminDashboard.jsx` | Manual verification in administrator dashboard |
+| User profile | Let authenticated users view and update their profile. | `backend/routes/authRoutes.js`, `frontend/src/pages/Profile.jsx` | Manual verification in profile page |
+
+### Non-Functional Requirements
+
+- Authentication must use signed JWTs and never rely on frontend-only authorization.
+- Passwords must be stored as hashes using bcrypt.
+- Protected API operations must enforce both authentication and the required role.
+- API errors must use the centralized error-handling middleware.
+- MongoDB connection settings and secrets must come from environment variables.
+- CORS and JSON request parsing must be configured before API routes.
+- Frontend routes must be protected for users whose role is not permitted.
+- The application must provide a health-check endpoint for service availability checks.
+
+### Acceptance Criteria
+
+1. A valid JWT is accepted only while the referenced user still exists.
+2. A deleted or invalid user cannot access a protected endpoint.
+3. Students cannot access instructor or administrator pages and actions.
+4. Instructors can manage their own courses and lessons.
+5. Administrators can view platform statistics and manage users and course approval.
+6. Students can browse courses, enroll, track progress, comment, and view payment history.
+7. Invalid API requests return consistent JSON error responses.
+8. The frontend starts successfully and communicates with the backend through `/api`.
+9. The backend health-check endpoint returns `{"status":"OK","timestamp":"..."}`.
+10. A frontend production build completes successfully.
+
+### Testing Strategy
+
+- **Unit and middleware tests:** Run Node's built-in test runner for backend tests.
+- **API testing:** Exercise `/api/auth`, `/api/courses`, `/api/enrollments`, `/api/comments`, `/api/payments`, and `/api/admin` with valid and invalid credentials.
+- **Role testing:** Verify student, instructor, and administrator permissions independently.
+- **Frontend testing:** Verify public, role-protected, and 404 routes through the browser.
+- **Integration testing:** Start MongoDB and both applications, then verify complete flows end to end.
+- **Build testing:** Run the frontend production build before release.
+
+### Test Execution
+
+Run the backend tests:
+
+```bash
+cd backend
+npm test
+```
+
+Build the frontend:
+
+```bash
+cd frontend
+npm run build
+```
+
+Check backend availability:
+
+```bash
+curl http://localhost:5000/api/health
+```
+
 ## Tech Stack
 
 **Frontend**
